@@ -1,0 +1,5 @@
+Metodos_numericos/dr_*.h linguist-vendored
+Metodos_numericos/httplib.h linguist-vendored
+Metodos_numericos/json.hpp linguist-vendored
+Metodos_numericos/miniaudio.h linguist-vendored
+Metodos_numericos/stb_*.h linguist-vendored
