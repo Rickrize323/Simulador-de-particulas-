@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include "../Particulas/Particula.h"
@@ -14,6 +13,14 @@ public:
         const std::vector<Particula>& particulas,
         std::vector<double>& Y,
         double restitucion = 1.0
+    );
+
+    // Piso horizontal en z = zPiso (las particulas no pueden bajar de el)
+    static void resolverPiso(
+        const std::vector<Particula>& particulas,
+        std::vector<double>& Y,
+        double zPiso,
+        double restitucion
     );
 
 private:

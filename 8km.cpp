@@ -39,10 +39,10 @@ int main() {
     // PARAMETROS DE LA MALLA
     // =================================================
 
-    constexpr int NX = 15;                // columnas (direccion x)
-    constexpr int NY = 15;                // filas (direccion y)
+    constexpr int NX = 10;                // columnas (direccion x)
+    constexpr int NY = 10;                // filas (direccion y)
     constexpr double D = 1.0;           
-    constexpr double PENDIENTE_Z = 0.5;
+    constexpr double PENDIENTE_Z = 0.0;
 
     constexpr double masaMalla = 1.0;
     constexpr double radioMalla = 0.15;
@@ -216,6 +216,8 @@ int main() {
     cout << "Metodo de integracion: " << nombreMetodo << '\n';
     cout << "\nCalculando trayectoria...\n";
 
+    sistema.activarPiso(0.0);
+
     trayectoria = sistema.simular(
         0.0,
         TIEMPO_TOTAL,
@@ -231,7 +233,7 @@ int main() {
     // CONFIGURACION GRAFICA Y ANIMACION
     // =================================================
 
-    config.tipo = TipoSimulacion::RESORTES;
+    config.tipo = TipoSimulacion::TIRO_PARABOLICO;
     config.titulo = "Malla inclinada en Z golpeada por una pelota";
     config.escala = 60.0f;
     config.pasosPorFrame = 4;

@@ -12,27 +12,30 @@
 #include <cstddef>
 
 class Sistema {
-
-private:
-
+    
+    private:
+    
     // ==========================================
     // ATRIBUTOS
     // ==========================================
-
+    
     std::vector<Particula> particulas;
-
+    
     std::vector<std::unique_ptr<Interaccion>> interacciones;
-
-
+    // Piso horizontal opcional
+    bool hayPiso = false;
+    double zPiso = 0.0;
+    
+    
     // ==========================================
     // CALCULOS INTERNOS
     // ==========================================
-
+    
     std::vector<Vector3D> calcularFuerzas(
         double t,
         const std::vector<double>& Y
     ) const;
-
+    
     // Funde dentro de un agujero negro cualquier particula que
     // cruce su radio de horizonte de eventos (conserva masa y
     // momento lineal, crece el radio conservando "volumen")
@@ -41,8 +44,8 @@ private:
         const std::vector<std::size_t>& indicesAgujerosNegros,
         std::vector<bool>& absorbida
     );
-
-
+    
+    
 public:
 
     // ==========================================
@@ -69,9 +72,12 @@ public:
         std::unique_ptr<Interaccion> interaccion
     );
 
+    void activarPiso(double z);
+
     void eliminarInteraccion(std::size_t indice);
 
     std::size_t getCantidadInteracciones() const;
+
 
 
     // ==========================================

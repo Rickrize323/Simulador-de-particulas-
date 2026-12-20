@@ -74,6 +74,13 @@ void Sistema::eliminarInteraccion(std::size_t indice) {
 
 }
 
+void Sistema::activarPiso(double z) {
+
+    hayPiso = true;
+    zPiso = z;
+
+}
+
 
 std::size_t Sistema::getCantidadInteracciones() const {
 
@@ -389,6 +396,14 @@ std::vector<PuntoEDO> Sistema::simular(
             Y,
             restitucion
         );
+
+        // ----------------------------------
+        // 3b. Resolver contacto con el piso
+        // ----------------------------------
+
+        if (hayPiso) {
+            Colision::resolverPiso(particulas, Y, zPiso, restitucion);
+        }
 
         // ----------------------------------
         // 4. Actualizar tiempo

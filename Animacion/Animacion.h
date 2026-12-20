@@ -48,6 +48,12 @@ struct ConfigAnimacion {
 
     std::size_t pasosPorFrame = 4;
 
+    bool mostrarPiso = false;
+    double zPiso = 0.0;
+    double tamanoPiso = 20.0;    // mitad del lado del piso (unidades del mundo)
+    double pitchInicial = 0.0;   // vista inicial de la camara
+    double yawInicial = 0.0;
+
 };
 
 // =====================================================

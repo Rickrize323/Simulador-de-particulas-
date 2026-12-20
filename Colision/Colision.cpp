@@ -215,3 +215,39 @@ void Colision::resolverPar(
     Y[6*indiceB + 5] = velocidadB.getZ();
 
 }
+
+// ==========================================
+// RESOLVER CONTACTO CON EL PISO
+// ==========================================
+
+void Colision::resolverPiso(
+    const std::vector<Particula>& particulas,
+    std::vector<double>& Y,
+    double zPiso,
+    double restitucion
+) {
+
+    std::size_t N = particulas.size();
+
+    if (Y.size() != 6 * N) {
+        throw std::invalid_argument(
+            "El vector de estado no tiene tamano 6N."
+        );
+    }
+
+    for (std::size_t i = 0; i < N; i++) {
+
+        // El centro de la particula no puede bajar de zPiso + radio
+        double limiteInferior = zPiso + particulas[i].getRadio();
+
+        if (Y[6*i + 2] < limiteInferior) {
+
+            Y[6*i + 2] = limiteInferior;
+
+            // Si iba hacia abajo, rebota con la restitucion
+            if (Y[6*i + 5] < 0.0) {
+                Y[6*i + 5] = -restitucion * Y[6*i + 5];
+            }
+        }
+    }
+}

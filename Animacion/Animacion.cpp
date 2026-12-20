@@ -336,6 +336,7 @@ void dibujarEscenario(
     }
 }
 
+
 // =====================================================
 // DIBUJAR PAREDES
 // =====================================================
@@ -438,6 +439,72 @@ void dibujarAncla(
     ));
 
     ventana.draw(base);
+}
+
+// =====================================================
+// DIBUJAR PISO (PLANO EN z = zPiso)
+// =====================================================
+
+void dibujarPiso(
+    sf::RenderWindow& ventana,
+    double zPiso,
+    double mitad,
+    double camX, double camY, double camZ,
+    double yaw, double pitch,
+    double escalaZoom
+) {
+    // Relleno del plano
+    const double esq[4][2] = {
+        {-mitad, -mitad},
+        { mitad, -mitad},
+        { mitad,  mitad},
+        {-mitad,  mitad}
+    };
+
+    sf::VertexArray suelo(sf::PrimitiveType::TriangleFan);
+
+    for (int k = 0; k < 4; k++) {
+        suelo.append(sf::Vertex(
+            proyectarPunto(
+                esq[k][0], esq[k][1], zPiso,
+                camX, camY, camZ, yaw, pitch, escalaZoom
+            ),
+            sf::Color(70, 90, 110, 170)
+        ));
+    }
+
+    ventana.draw(suelo);
+
+    // Cuadricula
+    const int divisiones = 20;
+
+    sf::VertexArray lineas(sf::PrimitiveType::Lines);
+    const sf::Color colorLinea(150, 170, 190, 200);
+
+    for (int i = 0; i <= divisiones; i++) {
+
+        double t = -mitad + 2.0 * mitad * i / divisiones;
+
+        lineas.append(sf::Vertex(
+            proyectarPunto(t, -mitad, zPiso, camX, camY, camZ, yaw, pitch, escalaZoom),
+            colorLinea
+        ));
+        lineas.append(sf::Vertex(
+            proyectarPunto(t, mitad, zPiso, camX, camY, camZ, yaw, pitch, escalaZoom),
+            colorLinea
+        ));
+
+        lineas.append(sf::Vertex(
+            proyectarPunto(-mitad, t, zPiso, camX, camY, camZ, yaw, pitch, escalaZoom),
+            colorLinea
+        ));
+        lineas.append(sf::Vertex(
+            proyectarPunto(mitad, t, zPiso, camX, camY, camZ, yaw, pitch, escalaZoom),
+            colorLinea
+        ));
+    }
+
+    ventana.draw(lineas);
 }
 
 // =====================================================
@@ -944,8 +1011,8 @@ void animarSFML(
     double camX = 0.0;
     double camY = 0.0;
     double camZ = 0.0;
-    double camYaw = 0.0;
-    double camPitch = 0.0;
+    double camYaw = config.yawInicial;
+    double camPitch = config.pitchInicial;
 
     const auto& y0 = trayectoria[0].y;
 
@@ -1106,8 +1173,8 @@ void animarSFML(
                         break;
 
                     case sf::Keyboard::Key::V:
-                        camYaw = 0.0;
-                        camPitch = 0.0;
+                        camYaw = config.yawInicial;
+                        camPitch = config.pitchInicial;
                         break;
 
                     case sf::Keyboard::Key::E:
@@ -1361,6 +1428,21 @@ void animarSFML(
         // =============================================
 
         dibujarEscenario(ventana, config.tipo, estrellas);
+
+        // =============================================
+        // DIBUJAR PISO
+        // =============================================
+
+        if (config.mostrarPiso) {
+            dibujarPiso(
+                ventana,
+                config.zPiso,
+                config.tamanoPiso,
+                camX, camY, camZ,
+                camYaw, camPitch,
+                escala * zoom
+            );
+        }
 
         // =============================================
         // DIBUJAR TODOS LOS RESORTES
