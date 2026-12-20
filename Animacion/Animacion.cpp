@@ -548,7 +548,7 @@ void dibujarPared(
     double t2z = nx * t1y - ny * t1x;
 
     const double h1 = mitad;
-    const double h2 = mitad * 0.5;
+    const double h2 = mitad;
 
     const double signos[4][2] = {
         { 1.0,  1.0},
@@ -1527,7 +1527,7 @@ void animarSFML(
             dibujarPared(
                 ventana,
                 p[0], p[1], p[2], p[3],
-                config.zPiso + 0.5 * config.tamanoPiso,
+                config.zPiso + config.tamanoPiso,
                 config.tamanoPiso,
                 camX, camY, camZ,
                 camYaw, camPitch,

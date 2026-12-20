@@ -22,7 +22,7 @@ using namespace std;
 // g++ -std=c++23 pruebas_con_piso.cpp Sistema/Sistema.cpp Particulas/Particula.cpp Vector/Vector.cpp Matriz/Matriz.cpp EDO/EDO.cpp EDO/RK4.cpp EDO/Euler.cpp EDO/Verlet.cpp Animacion/Animacion.cpp Interaccion/GravedadNewton.cpp Interaccion/GravedadUniforme.cpp Interaccion/Resorte.cpp Interaccion/ResorteAncla.cpp Colision/Colision.cpp Metodos_numericos/graficadora.cpp Interaccion/Friccion.cpp -o pruebas_con_piso.exe -lsfml-graphics -lsfml-window -lsfml-system && pruebas_con_piso.exe
 
 // =====================================================
-// PROGRAMA PRINCIPAL: pelota en caida libre con piso
+// PROGRAMA PRINCIPAL: pelota rebotando dentro de una caja
 // =====================================================
 
 int main() {
@@ -39,10 +39,15 @@ int main() {
     constexpr double masaBola = 1.0;
     constexpr double radioBola = 0.3;
 
-    constexpr double alturaInicial = 10.0;   // z inicial del centro de la bola (m)
     constexpr double gravedad = -9.81;       // aceleracion en z (m/s^2)
     constexpr double restitucion = 0.8;      // 1 = rebote perfecto, 0 = no rebota
-    constexpr double zPiso = 0.0;            // altura del piso
+
+    // Caja cubica: lado 2*L, del piso (z = 0) al techo (z = 2*L)
+    constexpr double L = 5.0;                // mitad del lado
+    constexpr double zPiso = 0.0;
+    constexpr double zTecho = zPiso + 2.0 * L;
+
+    constexpr double alturaInicial = 1.0;    // z inicial de la bola
 
     // =================================================
     // METODO DE INTEGRACION
@@ -87,8 +92,20 @@ int main() {
     // BOLA
     // =================================================
 
-    Vector3D posBola(0.0, 0.0, alturaInicial);
-    Vector3D velBola(3.0, 1.5, 0.0);
+    for(int i = 0; i < 10; ++i) {
+
+        Vector3D posBola(0.0, 0.0, alturaInicial + ( i / 10.0 ));
+        Vector3D velBola(30.0, 1.5, 0.0);
+
+        sistema.agregarParticula(Particula(masaBola, radioBola, posBola, velBola));
+
+        config.radios.push_back(12.0f);
+        config.colores.push_back(sf::Color(255, 60, 60));
+        config.nombres.push_back("Bola");
+    }
+
+    Vector3D posBola(1.0, 0.0, alturaInicial + 1);
+    Vector3D velBola(-30.0, 1.5, 0.0);
 
     sistema.agregarParticula(Particula(masaBola, radioBola, posBola, velBola));
 
@@ -96,20 +113,28 @@ int main() {
     config.colores.push_back(sf::Color(255, 60, 60));
     config.nombres.push_back("Bola");
 
+
     // =================================================
-    // FUERZAS Y PISO
+    // FUERZAS
     // =================================================
 
     sistema.agregarInteraccion(
         make_unique<GravedadUniforme>(Vector3D(0.0, 0.0, gravedad))
     );
 
+    // =================================================
+    // CAJA: piso + 4 paredes + techo
+    // Normales unitarias apuntando hacia el interior;
+    // d = distancia de la pared medida sobre su normal.
+    // =================================================
+
     sistema.activarPiso(zPiso);
 
-    sistema.agregarPared( 1.0,  0.0, 0.0, -5.0);  // pared en x = -5
-    sistema.agregarPared(-1.0,  0.0, 0.0, -5.0);  // pared en x = +5
-    sistema.agregarPared( 0.0,  1.0, 0.0, -5.0);  // pared en y = -5
-    sistema.agregarPared( 0.0, -1.0, 0.0, -5.0);  // pared en y = +5
+    sistema.agregarPared( 1.0,  0.0,  0.0, -L);       // pared x = -L
+    sistema.agregarPared(-1.0,  0.0,  0.0, -L);       // pared x = +L
+    sistema.agregarPared( 0.0,  1.0,  0.0, -L);       // pared y = -L
+    sistema.agregarPared( 0.0, -1.0,  0.0, -L);       // pared y = +L
+    sistema.agregarPared( 0.0,  0.0, -1.0, -zTecho);  // techo z = zTecho
 
     // =================================================
     // SIMULACION
@@ -139,15 +164,16 @@ int main() {
     // =================================================
 
     config.tipo = TipoSimulacion::GENERICA;
-    config.titulo = "Caida libre con piso";
-    config.escala = 30.0f;
+    config.titulo = "Pelota dentro de una caja";
+    config.escala = 40.0f;
     config.pasosPorFrame = 2;
     config.mostrarEstelas = true;
     config.mostrarPanel = true;
     config.mostrarPiso = true;
     config.zPiso = zPiso;
-    config.tamanoPiso = 8.0;
-    config.pitchInicial = 1.1;   // vista casi de lado para ver la caida
+    config.tamanoPiso = L;       // piso de 2L x 2L, igual que las paredes
+    config.pitchInicial = 0.5;   // vista inclinada para ver la caja en 3D
+    config.yawInicial = 0.6;
 
     animarSFML(trayectoria, sistema, config);
 
