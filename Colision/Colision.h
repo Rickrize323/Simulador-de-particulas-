@@ -23,7 +23,7 @@ public:
         double restitucion
     );
 
-        // Plano n.r = d (n unitaria, apunta hacia el interior)
+    // Plano n.r = d (n unitaria, apunta hacia el interior)
     static void resolverPlano(
         const std::vector<Particula>& particulas,
         std::vector<double>& Y,
