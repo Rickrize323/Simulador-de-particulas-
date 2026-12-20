@@ -6,36 +6,41 @@
 #include "../EDO/Integrador.h"
 #include "../Interaccion/Interaccion.h"
 
-#include <string>   
+#include <array>
+#include <string>
 #include <vector>
 #include <memory>
 #include <cstddef>
 
 class Sistema {
-    
-    private:
-    
+
+private:
+
     // ==========================================
     // ATRIBUTOS
     // ==========================================
-    
+
     std::vector<Particula> particulas;
-    
+
     std::vector<std::unique_ptr<Interaccion>> interacciones;
+
     // Piso horizontal opcional
     bool hayPiso = false;
     double zPiso = 0.0;
-    
-    
+
+    // Paredes: {nx, ny, nz, d}
+    std::vector<std::array<double, 4>> paredes;
+
+
     // ==========================================
     // CALCULOS INTERNOS
     // ==========================================
-    
+
     std::vector<Vector3D> calcularFuerzas(
         double t,
         const std::vector<double>& Y
     ) const;
-    
+
     // Funde dentro de un agujero negro cualquier particula que
     // cruce su radio de horizonte de eventos (conserva masa y
     // momento lineal, crece el radio conservando "volumen")
@@ -44,8 +49,8 @@ class Sistema {
         const std::vector<std::size_t>& indicesAgujerosNegros,
         std::vector<bool>& absorbida
     );
-    
-    
+
+
 public:
 
     // ==========================================
@@ -72,12 +77,20 @@ public:
         std::unique_ptr<Interaccion> interaccion
     );
 
-    void activarPiso(double z);
-
     void eliminarInteraccion(std::size_t indice);
 
     std::size_t getCantidadInteracciones() const;
 
+
+    // ==========================================
+    // PISO Y PAREDES
+    // ==========================================
+
+    void activarPiso(double z);
+
+    void agregarPared(double nx, double ny, double nz, double d);
+
+    const std::vector<std::array<double, 4>>& getParedes() const;
 
 
     // ==========================================
@@ -114,7 +127,8 @@ public:
         const std::vector<std::size_t>& indicesAgujerosNegros = {}
     );
 
-        // ==========================================
+
+    // ==========================================
     // ENERGIA
     // ==========================================
 

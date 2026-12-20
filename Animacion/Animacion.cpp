@@ -508,6 +508,81 @@ void dibujarPiso(
 }
 
 // =====================================================
+// DIBUJAR PARED (PLANO n.r = d)
+// =====================================================
+
+void dibujarPared(
+    sf::RenderWindow& ventana,
+    double nx, double ny, double nz, double d,
+    double zRef, double mitad,
+    double camX, double camY, double camZ,
+    double yaw, double pitch,
+    double escalaZoom
+) {
+    // Centro: el punto (0, 0, zRef) proyectado sobre el plano
+    double s = nz * zRef - d;
+
+    double cx = -s * nx;
+    double cy = -s * ny;
+    double cz = zRef - s * nz;
+
+    // Dos vectores tangentes al plano
+    double ax = 0.0, ay = 0.0, az = 1.0;
+
+    if (std::abs(nz) > 0.9) {
+        ax = 1.0;
+        az = 0.0;
+    }
+
+    double t1x = ny * az - nz * ay;
+    double t1y = nz * ax - nx * az;
+    double t1z = nx * ay - ny * ax;
+
+    double l1 = std::sqrt(t1x*t1x + t1y*t1y + t1z*t1z);
+    t1x /= l1;
+    t1y /= l1;
+    t1z /= l1;
+
+    double t2x = ny * t1z - nz * t1y;
+    double t2y = nz * t1x - nx * t1z;
+    double t2z = nx * t1y - ny * t1x;
+
+    const double h1 = mitad;
+    const double h2 = mitad * 0.5;
+
+    const double signos[4][2] = {
+        { 1.0,  1.0},
+        {-1.0,  1.0},
+        {-1.0, -1.0},
+        { 1.0, -1.0}
+    };
+
+    sf::VertexArray relleno(sf::PrimitiveType::TriangleFan);
+    sf::VertexArray borde(sf::PrimitiveType::LineStrip);
+
+    for (int k = 0; k <= 4; k++) {
+
+        const double* sg = signos[k % 4];
+
+        sf::Vector2f p = proyectarPunto(
+            cx + sg[0] * h1 * t1x + sg[1] * h2 * t2x,
+            cy + sg[0] * h1 * t1y + sg[1] * h2 * t2y,
+            cz + sg[0] * h1 * t1z + sg[1] * h2 * t2z,
+            camX, camY, camZ, yaw, pitch, escalaZoom
+        );
+
+        if (k < 4) {
+            relleno.append(sf::Vertex(p, sf::Color(140, 100, 70, 90)));
+        }
+
+        borde.append(sf::Vertex(p, sf::Color(200, 160, 120, 220)));
+    }
+
+    ventana.draw(relleno);
+    ventana.draw(borde);
+}
+
+// =====================================================
 // ENERGIA DEL SISTEMA
 // =====================================================
 
@@ -1437,6 +1512,22 @@ void animarSFML(
             dibujarPiso(
                 ventana,
                 config.zPiso,
+                config.tamanoPiso,
+                camX, camY, camZ,
+                camYaw, camPitch,
+                escala * zoom
+            );
+        }
+
+        // =============================================
+        // DIBUJAR PAREDES
+        // =============================================
+
+        for (const auto& p : sistema.getParedes()) {
+            dibujarPared(
+                ventana,
+                p[0], p[1], p[2], p[3],
+                config.zPiso + 0.5 * config.tamanoPiso,
                 config.tamanoPiso,
                 camX, camY, camZ,
                 camYaw, camPitch,

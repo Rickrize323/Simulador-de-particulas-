@@ -251,3 +251,54 @@ void Colision::resolverPiso(
         }
     }
 }
+
+// ==========================================
+// RESOLVER CONTACTO CON UN PLANO (PARED)
+// ==========================================
+
+void Colision::resolverPlano(
+    const std::vector<Particula>& particulas,
+    std::vector<double>& Y,
+    double nx, double ny, double nz, double d,
+    double restitucion
+) {
+
+    std::size_t N = particulas.size();
+
+    if (Y.size() != 6 * N) {
+        throw std::invalid_argument(
+            "El vector de estado no tiene tamano 6N."
+        );
+    }
+
+    for (std::size_t i = 0; i < N; i++) {
+
+        double radio = particulas[i].getRadio();
+
+        double distancia =
+            nx * Y[6*i] + ny * Y[6*i + 1] + nz * Y[6*i + 2];
+
+        double penetracion = d + radio - distancia;
+
+        if (penetracion > 0.0) {
+
+            // Sacar la particula del plano
+            Y[6*i]     += penetracion * nx;
+            Y[6*i + 1] += penetracion * ny;
+            Y[6*i + 2] += penetracion * nz;
+
+            // Rebotar la componente de velocidad contra la pared
+            double vn =
+                nx * Y[6*i + 3] + ny * Y[6*i + 4] + nz * Y[6*i + 5];
+
+            if (vn < 0.0) {
+
+                double j = (1.0 + restitucion) * vn;
+
+                Y[6*i + 3] -= j * nx;
+                Y[6*i + 4] -= j * ny;
+                Y[6*i + 5] -= j * nz;
+            }
+        }
+    }
+}

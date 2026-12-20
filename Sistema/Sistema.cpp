@@ -81,6 +81,26 @@ void Sistema::activarPiso(double z) {
 
 }
 
+void Sistema::agregarPared(double nx, double ny, double nz, double d) {
+
+    double norma = std::sqrt(nx*nx + ny*ny + nz*nz);
+
+    if (norma < 1e-12) {
+        throw std::invalid_argument(
+            "La normal de la pared no puede ser cero."
+        );
+    }
+
+    paredes.push_back({nx / norma, ny / norma, nz / norma, d / norma});
+
+}
+
+const std::vector<std::array<double, 4>>& Sistema::getParedes() const {
+
+    return paredes;
+
+}
+
 
 std::size_t Sistema::getCantidadInteracciones() const {
 
@@ -403,6 +423,18 @@ std::vector<PuntoEDO> Sistema::simular(
 
         if (hayPiso) {
             Colision::resolverPiso(particulas, Y, zPiso, restitucion);
+        }
+
+        // ----------------------------------
+        // 3c. Resolver contacto con las paredes
+        // ----------------------------------
+
+        for (const auto& p : paredes) {
+            Colision::resolverPlano(
+                particulas, Y,
+                p[0], p[1], p[2], p[3],
+                restitucion
+            );
         }
 
         // ----------------------------------

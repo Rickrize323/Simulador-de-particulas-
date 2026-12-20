@@ -88,7 +88,7 @@ int main() {
     // =================================================
 
     Vector3D posBola(0.0, 0.0, alturaInicial);
-    Vector3D velBola(0.0, 0.0, 0.0);
+    Vector3D velBola(3.0, 1.5, 0.0);
 
     sistema.agregarParticula(Particula(masaBola, radioBola, posBola, velBola));
 
@@ -105,6 +105,11 @@ int main() {
     );
 
     sistema.activarPiso(zPiso);
+
+    sistema.agregarPared( 1.0,  0.0, 0.0, -5.0);  // pared en x = -5
+    sistema.agregarPared(-1.0,  0.0, 0.0, -5.0);  // pared en x = +5
+    sistema.agregarPared( 0.0,  1.0, 0.0, -5.0);  // pared en y = -5
+    sistema.agregarPared( 0.0, -1.0, 0.0, -5.0);  // pared en y = +5
 
     // =================================================
     // SIMULACION

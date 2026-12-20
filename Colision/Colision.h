@@ -23,6 +23,14 @@ public:
         double restitucion
     );
 
+        // Plano n.r = d (n unitaria, apunta hacia el interior)
+    static void resolverPlano(
+        const std::vector<Particula>& particulas,
+        std::vector<double>& Y,
+        double nx, double ny, double nz, double d,
+        double restitucion
+    );
+
 private:
 
     // Resolver la colision entre dos particulas
